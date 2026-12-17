@@ -2,9 +2,10 @@
 
 
 def decode_v1(commands):
-    """Chuỗi lệnh đầy đủ sau khi giải nén; k[...] nghĩa là lặp k lần phần trong ngoặc; sai cú pháp báo ValueError("Chuỗi lệnh không hợp lệ")."""
+    """Giải nén chuỗi bằng đệ quy."""
     index = 0
-    def decode():
+
+    def decode(expect_close=False):
         nonlocal index
         result = ""
         while index < len(commands):
@@ -17,21 +18,23 @@ def decode_v1(commands):
                 while index < len(commands) and commands[index].isdigit():
                     repeat = repeat * 10 + int(commands[index])
                     index += 1
-                if repeat == 0 or index >= len(commands) or len(commands) != "[":
+                if repeat == 0 or index >= len(commands) or commands[index] != "[":
                     raise ValueError("Chuỗi lệnh không hợp lệ")
                 index += 1
-                inner = decode()
+                inner = decode(True)
                 result += inner * repeat
+
             elif char == "]":
+                if not expect_close:
+                    raise ValueError("Chuỗi lệnh không hợp lệ")
                 index += 1
-                return result 
+                return result
             else:
-                raise ValueError("Ký tự không hợp lệ")
+                raise ValueError("Chuỗi lệnh không hợp lệ")
+        if expect_close:
+            raise ValueError("Chuỗi lệnh không hợp lệ")
         return result
-    result = decode()
-    if index != len(commands):
-        raise ValueError("Chuỗi lệnh không hợp lệ")
-    return result
+    return decode()
 
 
 

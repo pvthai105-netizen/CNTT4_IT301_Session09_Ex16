@@ -23,7 +23,6 @@ def decode_v1(commands):
                 index += 1
                 inner = decode(True)
                 result += inner * repeat
-
             elif char == "]":
                 if not expect_close:
                     raise ValueError("Chuỗi lệnh không hợp lệ")
@@ -36,7 +35,12 @@ def decode_v1(commands):
         return result
     return decode()
 
+""" 
+3[R]U 
 
+
+
+"""
 
 def decode_v2(commands): 
     """Cùng kết quả với decode_v1, cài theo giải pháp thứ hai."""
@@ -76,12 +80,12 @@ def route_message(commands):
         result = decode_v2(commands)
 
         if len(result) > 12:
-            print(f"{len(result)} bước: {result[:12]}...")
+            return(f"{len(result)} bước: {result[:12]}...")
         else:
-            print(f"{len(result)} bước: {result}")
+            return(f"{len(result)} bước: {result}")
 
     except ValueError:
-        print("Từ chối: Chuỗi lệnh không hợp lệ")
+        return("Từ chối: Chuỗi lệnh không hợp lệ")
 
 if __name__ == "__main__":
     for cmd in ("3[R]U", "2[L3[R]]D", "10[U]", "R2[]L", "3[R", "2]R", "0[R]", "2[x]"):

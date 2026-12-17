@@ -1,0 +1,86 @@
+"""Giải nén chuỗi lệnh di chuyển cho robot xếp hàng trong kho Tiki."""
+
+
+def decode_v1(commands):
+    """Chuỗi lệnh đầy đủ sau khi giải nén; k[...] nghĩa là lặp k lần phần trong ngoặc; sai cú pháp báo ValueError("Chuỗi lệnh không hợp lệ")."""
+    index = 0
+    def decode():
+        nonlocal index
+        result = ""
+        while index < len(commands):
+            char = commands[index]
+            if char in "LURD":
+                result += char
+                index += 1
+            elif char.isdigit():
+                repeat = 0
+                while index < len(commands) and commands[index].isdigit():
+                    repeat = repeat * 10 + int(commands[index])
+                    index += 1
+                if repeat == 0 or index >= len(commands) or len(commands) != "[":
+                    raise ValueError("Chuỗi lệnh không hợp lệ")
+                index += 1
+                inner = decode()
+                result += inner * repeat
+            elif char == "]":
+                index += 1
+                return result 
+            else:
+                raise ValueError("Ký tự không hợp lệ")
+        return result
+    result = decode()
+    if index != len(commands):
+        raise ValueError("Chuỗi lệnh không hợp lệ")
+    return result
+
+
+
+def decode_v2(commands): 
+    """Cùng kết quả với decode_v1, cài theo giải pháp thứ hai."""
+    stack = []
+    current = ""
+    repeat = None
+    for char in commands:
+        if char.isdigit():
+            if repeat is None:
+                repeat = 0
+            repeat = repeat * 10 + int(char)
+        elif char == "[":
+            if repeat is None or repeat == 0:
+                raise ValueError("Chuỗi lệnh không hợp lệ")
+            stack.append((current,  repeat))
+            current = ""
+            repeat = None
+        elif char == "]":
+            if repeat is not None or len(stack) == 0:
+                raise ValueError("Chuỗi lệnh không hợp lệ")
+            previous, count = stack.pop()
+            current = previous + current * count
+        elif char in "LRUD":
+            if repeat is not None:
+                raise ValueError("Chuỗi lệnh không hợp lệ")
+            current += char
+        else:
+            raise ValueError("Chuỗi lệnh không hợp lệ")
+    if repeat is not None or len(stack) > 0:
+        raise ValueError("Chuỗi lệnh không hợp lệ")
+    return current
+
+
+def route_message(commands):
+    """Thông báo cho bảng điều khiển robot, dùng giải pháp đã chọn."""
+    try:
+        result = decode_v2(commands)
+
+        if len(result) > 12:
+            print(f"{len(result)} bước: {result[:12]}...")
+        else:
+            print(f"{len(result)} bước: {result}")
+
+    except ValueError:
+        print("Từ chối: Chuỗi lệnh không hợp lệ")
+
+if __name__ == "__main__":
+    for cmd in ("3[R]U", "2[L3[R]]D", "10[U]", "R2[]L", "3[R", "2]R", "0[R]", "2[x]"):
+        print(f"{cmd!r:12} -> {route_message(cmd)}")
+    print("Lồng 3.000 tầng:", route_message("1[" * 3000 + "R" + "]" * 3000))

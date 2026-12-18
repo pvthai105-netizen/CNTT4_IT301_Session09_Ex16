@@ -21,7 +21,7 @@ def decode_v1(commands):
                 if repeat == 0 or index >= len(commands) or commands[index] != "[":
                     raise ValueError("Chuỗi lệnh không hợp lệ")
                 index += 1
-                inner = decode(True)
+                inner = decode(True) 
                 result += inner * repeat
             elif char == "]":
                 if not expect_close:
@@ -35,12 +35,6 @@ def decode_v1(commands):
         return result
     return decode()
 
-""" 
-3[R]U 
-
-
-
-"""
 
 def decode_v2(commands): 
     """Cùng kết quả với decode_v1, cài theo giải pháp thứ hai."""
